@@ -1,0 +1,43 @@
+name: Verify archive
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      PORT: '4368'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: rustup show
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - run: python3 scripts/test-kernels.py
+      - run: cargo run --locked -- validate
+      - run: cargo run --release --locked -- build
+      - run: cargo run --locked -- check-links
+      - run: cargo install cargo-audit --locked && cargo audit
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level high
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 scripts/preview.py &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4368/ > /dev/null; then break; fi
+            sleep 1
+          done
+          npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence
+          path: .qa/
