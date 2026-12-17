@@ -232,14 +232,12 @@ fn generate(
     let mut sitemap = String::from(
         r#"<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">"#,
     );
-    for (path, _) in pages
-        .iter()
-        .filter(|(_, p)| !p.noindex && p.canonical.is_empty())
-    {
-        sitemap.push_str(&format!(
-            "<url><loc>{}</loc>",
-            esc(&format!("{origin}{path}"))
-        ));
+    for (path, page) in pages {
+        let url = format!("{origin}{path}");
+        if page.noindex || page.canonical_url(path, origin) != url {
+            continue;
+        }
+        sitemap.push_str(&format!("<url><loc>{}</loc>", esc(&url)));
         if let Some(r) = rows.iter().find(|r| r.path() == *path) {
             let date = if r.meta.updated.is_empty() {
                 &r.meta.date
@@ -346,22 +344,22 @@ fn static_pages(pages: &mut BTreeMap<String, Page>, origin: &str) -> Result<()> 
         (
             "about",
             "About",
-            "Sajen Maharjan is a multidisciplinary engineer, researcher and technology entrepreneur in Kathmandu, Nepal.",
+            "Meet Sajen Maharjan, a Kathmandu engineer, researcher, and technology entrepreneur working across software, embedded systems, signal processing, and application security.",
         ),
         (
             "experience",
-            "Experience",
-            "Engineering, technical leadership and education.",
+            "Engineering Experience",
+            "Sajen Maharjan’s experience as CEO of Pragya Technologies and CTO of Enlighten Infosys, with earlier work in avionics and application security.",
         ),
         (
             "recognition",
             "Recognition",
-            "Competition results and project context.",
+            "Engineering competition results for Sajen Maharjan’s teams, including KU Hackfest, LOCUS, Vertex Hacks, and Asian Hack.",
         ),
         (
             "contact",
             "Contact",
-            "Professional links and ways to get in touch.",
+            "Find Sajen Maharjan’s professional profiles and contact him about engineering collaboration or research.",
         ),
         (
             "colophon",
@@ -376,12 +374,17 @@ fn static_pages(pages: &mut BTreeMap<String, Page>, origin: &str) -> Result<()> 
         (
             "cv",
             "Public CV",
-            "A public summary of education, work, projects and publications.",
+            "Sajen Maharjan’s public CV, with engineering leadership, education at IOE Thapathali Campus, selected projects, and research publications.",
         ),
     ] {
         let content = fs::read_to_string(format!("content/pages/{route}.md"))?;
         let content = content.replace("{{profile-links}}", &site::profile_links());
-        let mut body = site::page_header("Sajen Maharjan", title, description);
+        let heading = if route == "about" {
+            "About Sajen Maharjan"
+        } else {
+            title
+        };
+        let mut body = site::page_header("Sajen Maharjan", heading, description);
         for section in content.split("\n{{profiles}}\n") {
             body.push_str("<div class=\"prose\">");
             body.push_str(&document(section).html);
@@ -420,7 +423,7 @@ fn static_pages(pages: &mut BTreeMap<String, Page>, origin: &str) -> Result<()> 
         }
         let mut page = Page::new(title, description, body);
         if route == "about" {
-            page.schema = json!({"@type":"ProfilePage","mainEntity":site::person(origin)});
+            page.schema = site::profile_schema(origin, "/about/");
         }
         pages.insert(format!("/{route}/"), page);
     }

@@ -22,4 +22,4 @@ The model takes the complex short-time Fourier transform of all four microphone 
 
 On the preprint's simulated hard test set, covering input SNR from −1 to 10 dB, IsoNet reached **9.31 dB SI-SDR**, an improvement of **4.85 dB** over the input mixture. The speech intelligibility measure STOI rose from 0.72 to 0.84. The ablation results help explain the design choice: removing spatial or visual inputs reduced performance.
 
-These results come from simulated reverberant mixtures. Performance in recorded rooms is a separate question. [Read the method, ablations and limitations in the v3 preprint](https://arxiv.org/html/2605.14736v3).
+The evaluation used simulated reverberant mixtures. [Read the method, ablations and limitations in the v3 preprint](https://arxiv.org/html/2605.14736v3).

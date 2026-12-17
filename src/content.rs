@@ -29,6 +29,11 @@ pub struct Meta {
     pub pdf: String,
     pub doi: String,
     pub venue: String,
+    pub journal: String,
+    pub volume: String,
+    pub issue: String,
+    pub first_page: String,
+    pub last_page: String,
     pub module: String,
     pub series: String,
     pub order: u32,
@@ -163,6 +168,9 @@ pub fn parse(kind: &str, id: &str, text: &str) -> Result<Record, String> {
         if !url.is_empty() && !safe_url(url) {
             return Err(format!("Invalid URL: {url}"));
         }
+    }
+    if m.canonical.contains('#') {
+        return Err("Canonical URLs cannot contain a fragment".into());
     }
     if !m.module.is_empty() && !MODULES.contains(&m.module.as_str()) {
         return Err("Unknown lab module".into());

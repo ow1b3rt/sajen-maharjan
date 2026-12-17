@@ -189,11 +189,24 @@ test('all four experiments, lazy loading and WASM failure recovery', async () =>
 test('home accessibility and responsive research metadata', async () => {
   await usingPage({viewport:{width:390,height:844}}, async page => {
     await page.goto(origin + '/');
+    assert.match(await page.title(), /^Sajen Maharjan.*Kathmandu$/);
+    const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
+    assert.equal(await page.locator('meta[property="og:url"]').getAttribute('content'),canonical);
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+    const person = graph.find(entry => entry['@type'] === 'Person');
+    assert.equal(person.name,'Sajen Maharjan');
+    assert.equal(graph.find(entry => entry['@type'] === 'ProfilePage').mainEntity['@id'],person['@id']);
+    assert.deepEqual(person.worksFor.map(company => company.name),['Pragya Technologies','Enlighten Infosys']);
     await checkAxe(page);
     await page.goto(origin + '/research/isonet/');
     assert.equal(await page.locator('meta[name=citation_author]').count(),4);
     assert.match(await page.locator('meta[name=citation_doi]').getAttribute('content'),/2605\.14736/);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth),390);
     await checkAxe(page);
+    await page.goto(origin + '/research/hall-effect-glove/');
+    assert.equal(await page.locator('meta[property="og:type"]').getAttribute('content'),'article');
+    assert.equal(await page.locator('meta[name=citation_volume]').getAttribute('content'),'10');
+    assert.equal(await page.locator('meta[name=citation_firstpage]').getAttribute('content'),'96');
+    assert.equal(await page.locator('meta[name=citation_lastpage]').getAttribute('content'),'102');
   });
 });

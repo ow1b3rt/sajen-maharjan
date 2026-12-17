@@ -1,4 +1,6 @@
-I am interested in what happens below the interface: how signals can be separated, how devices can communicate beyond direct range, and how software turns mathematical ideas into working systems.
+I’m Sajen Maharjan, an engineer and researcher based in Kathmandu, Nepal. I lead software engineering at [Pragya Technologies](/experience/#pragya) and [Enlighten Infosys](/experience/#enlighten), working across full-stack development, DevOps, and application security.
+
+My [research](/research/) explores what happens below the interface, from separating a chosen speaker’s voice to sensing hand movement and relaying messages beyond direct radio range.
 
 {{profiles}}
 

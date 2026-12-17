@@ -7,7 +7,7 @@ Use Markdown and TOML frontmatter delimited by lines of three plus signs. The fi
 | Shared | title, summary, description, label, status, topics, tags, date, updated, featured, related, source |
 | Article | authors, difficulty, series, order, cover, references, attachments, repo, dataset, disclosure, acknowledgements, license, canonical, revisions |
 | Project | category, role, collaborators, technologies, repo, url, cover, recognition, media, attachments, references, related |
-| Publication | authors in official order, venue, date, updated, doi, url, pdf, repo, dataset, attachments, revisions |
+| Publication | authors in official order, venue, journal, volume, issue, first_page, last_page, date, updated, doi, url, pdf, repo, dataset, attachments, revisions |
 | Experiment | module, label, topics, related, attachments |
 
 Use related keys of the form `projects/slug` without slashes at the boundaries. URLs accept HTTPS and root-relative archive links. Place reviewed public assets in `public/downloads/` or `assets/`. Everything in those trees is copied into the public output, so keep private draft attachments elsewhere. A heading gets an ID prefixed by `section-`. Markdown supports reference links, footnotes, tables, blockquotes, images and native MathML from dollar-delimited equations. SVG diagrams can be linked as regular images with meaningful alternative text.

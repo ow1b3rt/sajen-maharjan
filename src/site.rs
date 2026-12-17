@@ -10,6 +10,8 @@ pub const NAME: &str = "Sajen Maharjan";
 pub const LINKEDIN: &str = "https://np.linkedin.com/in/sajenmaharjan";
 pub const GITHUB: &str = "https://github.com/ow1b3rt";
 pub const SOCIAL: &str = "https://x.com/sajen_maharjan";
+const SOCIAL_IMAGE_ALT: &str =
+    "Sajen Maharjan Engineering Archive with a green wireframe illustration";
 pub fn title(kind: &str) -> &str {
     KINDS
         .iter()
@@ -22,8 +24,53 @@ pub fn profile_links() -> String {
         r#"<div class="profile-links"><a href="{GITHUB}">GitHub <span aria-hidden="true">↗</span></a><a href="{LINKEDIN}">LinkedIn <span aria-hidden="true">↗</span></a><a href="{SOCIAL}">X <span aria-hidden="true">↗</span></a><a href="/cv/">CV <span aria-hidden="true">↘</span></a></div>"#
     )
 }
-pub fn person(origin: &str) -> Value {
-    json!({"@type":"Person","@id":format!("{origin}/#person"),"name":NAME,"url":format!("{origin}/about/"),"jobTitle":"Multidisciplinary Engineer and Researcher","homeLocation":{"@type":"Place","name":"Kathmandu, Nepal"},"sameAs":[GITHUB,LINKEDIN]})
+fn person_ref(origin: &str) -> Value {
+    json!({"@id":format!("{origin}/#person")})
+}
+
+fn author_entity(name: &str, origin: &str) -> Value {
+    match name {
+        NAME => person_ref(origin),
+        "Engineering Archive" => {
+            json!({"@type":"Organization","name":name,"url":format!("{origin}/colophon/")})
+        }
+        _ => json!({"@type":"Person","name":name}),
+    }
+}
+
+fn author_links(authors: &[String]) -> String {
+    authors
+        .iter()
+        .map(|name| {
+            if name == NAME {
+                href("/about/", name)
+            } else {
+                esc(name)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn person(origin: &str) -> Value {
+    json!({
+        "@type":"Person",
+        "@id":format!("{origin}/#person"),
+        "name":NAME,
+        "url":format!("{origin}/about/"),
+        "jobTitle":"Engineer and Researcher",
+        "homeLocation":{"@type":"Place","name":"Kathmandu, Nepal"},
+        "sameAs":[GITHUB,LINKEDIN],
+        "worksFor":[
+            {"@type":"Organization","name":"Pragya Technologies","url":"https://pragyatechnologies.com/"},
+            {"@type":"Organization","name":"Enlighten Infosys","url":"https://enlighteninfosys.com/"}
+        ],
+        "knowsAbout":["Software Engineering","Embedded Systems","Digital Signal Processing","Application Security"]
+    })
+}
+
+pub fn profile_schema(origin: &str, path: &str) -> Value {
+    json!({"@type":"ProfilePage","@id":format!("{origin}{path}#profile"),"mainEntity":person_ref(origin)})
 }
 pub struct Page {
     pub title: String,
@@ -48,14 +95,20 @@ impl Page {
             canonical: String::new(),
         }
     }
-    pub fn render(&self, path: &str, origin: &str, version: &str) -> String {
-        let canonical = if self.canonical.is_empty() {
+    pub fn canonical_url(&self, path: &str, origin: &str) -> String {
+        if self.canonical.is_empty() {
             format!("{origin}{path}")
+        } else if self.canonical.starts_with('/') {
+            format!("{origin}{}", self.canonical)
         } else {
             self.canonical.clone()
-        };
+        }
+    }
+
+    pub fn render(&self, path: &str, origin: &str, version: &str) -> String {
+        let canonical = self.canonical_url(path, origin);
         let page_title = if path == "/" {
-            format!("{NAME} — Engineering & Research")
+            format!("{NAME} — Engineer & Researcher in Kathmandu")
         } else {
             format!("{} — {NAME}", self.title)
         };
@@ -85,11 +138,16 @@ impl Page {
             format!("<a href=\"{dest}\"{current}>{label}</a>")
         })
         .collect::<String>();
+        let website_id = format!("{origin}/#website");
         let mut graph = vec![
-            json!({"@type":"WebSite","@id":format!("{origin}/#website"),"name":format!("{NAME} Engineering Archive"),"url":format!("{origin}/"),"publisher":{"@id":format!("{origin}/#person")}}),
+            json!({"@type":"WebSite","@id":website_id,"name":NAME,"alternateName":format!("{NAME} Engineering Archive"),"url":format!("{origin}/"),"inLanguage":"en","publisher":person_ref(origin)}),
+            person(origin),
         ];
-        if !self.schema.is_null() {
-            graph.push(self.schema.clone());
+        if let Some(fields) = self.schema.as_object() {
+            let mut entity = fields.clone();
+            entity.insert("url".into(), json!(canonical));
+            entity.insert("isPartOf".into(), json!({"@id":website_id}));
+            graph.push(Value::Object(entity));
         }
         if path != "/" && !self.noindex {
             let segments = path.trim_matches('/').split('/').collect::<Vec<_>>();
@@ -112,9 +170,13 @@ impl Page {
             .to_string()
             .replace('<', "\\u003c");
         let robots = if self.noindex {
-            "<meta name=\"robots\" content=\"noindex,follow\">"
+            "noindex,follow"
         } else {
-            ""
+            "max-image-preview:large"
+        };
+        let og_type = match self.schema.get("@type").and_then(Value::as_str) {
+            Some("BlogPosting" | "ScholarlyArticle") => "article",
+            _ => "website",
         };
         let main_class = match active {
             "research" => " research-main",
@@ -132,10 +194,12 @@ impl Page {
         format!(
             r##"<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{display_title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#0a0c09">{robots}
+<title>{display_title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#0a0c09"><meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical}"><link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Sajen Maharjan — Articles">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css?v={version}"><script type="module" src="/assets/site.js?v={version}"></script>
-<meta property="og:title" content="{display_title}"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="website"><meta property="og:image" content="{origin}/assets/social.png"><meta property="og:image:alt" content="Sajen Maharjan engineering archive with a green wireframe surface"><meta name="twitter:card" content="summary_large_image">{}
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml" sizes="any"><link rel="stylesheet" href="/assets/site.css?v={version}"><script type="module" src="/assets/site.js?v={version}"></script>
+<meta property="og:title" content="{display_title}"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{NAME}">
+<meta property="og:image" content="{origin}/assets/social.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{SOCIAL_IMAGE_ALT}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{display_title}"><meta name="twitter:description" content="{description}"><meta name="twitter:image" content="{origin}/assets/social.png"><meta name="twitter:image:alt" content="{SOCIAL_IMAGE_ALT}">{}
 <script type="application/ld+json">{schema}</script></head>
 <body data-release="{version}"><a class="skip-link" href="#main">Skip to content</a>
 <div class="wrap"><header class="site-header"><a class="brand" href="/"><span class="brand-icon" aria-hidden="true">S<span>_</span></span><span>SAJEN<span class="brand-dot">.</span><small>ENGINEERING ARCHIVE</small></span></a>
@@ -251,11 +315,11 @@ pub fn home(rows: &[&Record], origin: &str) -> Page {
     body.push_str("</section></div>");
     let mut page = Page::new(
         NAME,
-        "Engineering projects, research papers, technical articles and WebAssembly experiments by Sajen Maharjan in Kathmandu, Nepal.",
+        "Sajen Maharjan is an engineer and researcher in Kathmandu, Nepal. Explore his software and embedded systems projects, publications, and WebAssembly experiments.",
         body,
     );
     page.styles = true;
-    page.schema = json!({"@type":"ProfilePage","mainEntity":person(origin)});
+    page.schema = profile_schema(origin, "/");
     page
 }
 pub fn index(kind: &str, rows: &[&Record]) -> Page {
@@ -264,9 +328,15 @@ pub fn index(kind: &str, rows: &[&Record]) -> Page {
         "articles" => {
             "Technical notes and reproducible experiments across engineering, computation and science."
         }
-        "projects" => "Hardware, software and research prototypes across engineering disciplines.",
-        "research" => "Publication records, author lists, citations and links to papers.",
-        "lab" => "Interactive engineering experiments with Rust and WebAssembly.",
+        "projects" => {
+            "Engineering projects by Sajen Maharjan, from document intelligence and backend tools to embedded sensors, wireless relays, and speech extraction."
+        }
+        "research" => {
+            "Research publications co-authored by Sajen Maharjan on face-guided speech extraction, a sign-language sensor glove, and multi-hop wireless networks."
+        }
+        "lab" => {
+            "Run Sajen Maharjan’s Rust and WebAssembly experiments in Fourier synthesis, information entropy, 3D projection, and lossless compression."
+        }
         _ => "",
     };
     let mut body = page_header("Archive", name, description);
@@ -326,9 +396,9 @@ pub fn detail(record: &Record, rows: &[&Record], origin: &str) -> Page {
         body.push_str(&format!(
             "<span>{}</span>",
             if m.authors.is_empty() {
-                "Sajen Maharjan".to_owned()
+                href("/about/", NAME)
             } else {
-                esc(&m.authors.join(", "))
+                author_links(&m.authors)
             }
         ));
         if m.status != "published" {
@@ -351,7 +421,7 @@ pub fn detail(record: &Record, rows: &[&Record], origin: &str) -> Page {
     if !m.authors.is_empty() && record.kind != "articles" {
         body.push_str(&format!(
             "<p class=\"authors\">{}</p>",
-            esc(&m.authors.join(", "))
+            author_links(&m.authors)
         ));
     }
     if !m.venue.is_empty() {
@@ -489,30 +559,53 @@ pub fn detail(record: &Record, rows: &[&Record], origin: &str) -> Page {
             ("citation_publication_date", m.date.as_str()),
             ("citation_doi", m.doi.as_str()),
             ("citation_pdf_url", m.pdf.as_str()),
+            ("citation_journal_title", m.journal.as_str()),
+            ("citation_volume", m.volume.as_str()),
+            ("citation_issue", m.issue.as_str()),
+            ("citation_firstpage", m.first_page.as_str()),
+            ("citation_lastpage", m.last_page.as_str()),
         ];
-        if m.label == "Journal article" {
-            meta.push((
-                "citation_journal_title",
-                "KEC Journal of Science and Engineering",
-            ));
-        }
         meta.extend(m.authors.iter().map(|a| ("citation_author", a.as_str())));
         page.extra = meta
             .into_iter()
             .filter(|(_, v)| !v.is_empty())
             .map(|(k, v)| format!("<meta name=\"{k}\" content=\"{}\">", esc(v)))
             .collect();
-        page.schema = json!({"@type":"ScholarlyArticle","headline":m.title,"description":m.summary,"datePublished":m.date,"identifier":m.doi,"author":m.authors.iter().map(|a|if a==NAME{json!({"@id":format!("{origin}/#person")})}else{json!({"@type":"Person","name":a})}).collect::<Vec<_>>()});
+        page.schema = json!({
+            "@type":"ScholarlyArticle",
+            "headline":m.title,
+            "description":m.summary,
+            "datePublished":m.date,
+            "dateModified":if m.updated.is_empty(){&m.date}else{&m.updated},
+            "keywords":m.topics,
+            "author":m.authors.iter().map(|name| author_entity(name,origin)).collect::<Vec<_>>()
+        });
+        if !m.doi.is_empty() {
+            page.schema["identifier"] = json!(m.doi);
+        }
+        if !m.url.is_empty() {
+            page.schema["sameAs"] = json!(m.url);
+        }
     } else if record.kind == "articles" {
         let authors = if m.authors.is_empty() {
-            vec![json!({"@type":"Person","name":NAME,"url":format!("{origin}/about/")})]
+            vec![person_ref(origin)]
         } else {
             m.authors
                 .iter()
-                .map(|a| json!({"@type":"Person","name":a}))
+                .map(|name| author_entity(name, origin))
                 .collect()
         };
-        page.schema = json!({"@type":"BlogPosting","headline":m.title,"description":m.summary,"datePublished":m.date,"dateModified":if m.updated.is_empty(){&m.date}else{&m.updated},"author":authors,"mainEntityOfPage":format!("{origin}{}",record.path())});
+        page.schema = json!({
+            "@type":"BlogPosting",
+            "headline":m.title,
+            "description":m.summary,
+            "datePublished":m.date,
+            "dateModified":if m.updated.is_empty(){&m.date}else{&m.updated},
+            "author":authors,
+            "publisher":person_ref(origin),
+            "keywords":m.topics,
+            "mainEntityOfPage":page.canonical_url(&record.path(),origin)
+        });
     } else if record.kind == "projects" && (!m.repo.is_empty() || m.label == "Library") {
         page.schema = json!({"@type":"SoftwareSourceCode","name":m.title,"description":m.summary,"codeRepository":if m.repo.is_empty(){&m.url}else{&m.repo}});
     }
