@@ -53,7 +53,7 @@ fn run() -> Result<()> {
         }
         _ => {
             println!(
-                "cargo run -- [build | validate | check-links | preview | new article|project|experiment SLUG]"
+                "cargo run -- [build | validate | check-links | preview | new article|project|paper|experiment SLUG]"
             );
             Ok(())
         }
@@ -63,6 +63,7 @@ fn new_entry(kind: &str, id: &str) -> Result<()> {
     let kind = match kind {
         "article" => "articles",
         "project" => "projects",
+        "paper" => "research",
         "experiment" => "lab",
         _ => return Err("Unknown entry type".into()),
     };

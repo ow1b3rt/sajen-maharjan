@@ -20,6 +20,7 @@ Open http://127.0.0.1:4368. Set `PORT` to change the local port. The production 
 ```text
 cargo run --locked -- new article example-slug
 cargo run --locked -- new project example-project
+cargo run --locked -- new paper example-paper
 cargo run --locked -- new experiment example-experiment
 cargo run --locked -- validate
 cargo run --locked -- check-links

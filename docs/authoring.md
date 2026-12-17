@@ -2,6 +2,20 @@
 
 Use Markdown and TOML frontmatter delimited by lines of three plus signs. The filename is the stable slug. The new-entry commands write into the Git-ignored `drafts/` directory. When a record is ready for public review, move it into the corresponding `content/` directory and set the status to published, ongoing or archived for an article, or documented, active, prototype, experimental, research or archived for other records. Dates use YYYY-MM-DD.
 
+```sh
+cargo run --locked -- new article my-article
+cargo run --locked -- new project my-project
+cargo run --locked -- new paper my-paper
+```
+
+| Draft and destination | What to fill in before publishing |
+|---|---|
+| `drafts/articles/` → `content/articles/` | Set `status = "published"` and add the publication `date`. |
+| `drafts/projects/` → `content/projects/` | Set `status = "documented"` or `"active"` and describe your role and the result. |
+| `drafts/research/` → `content/research/` | Set `status = "documented"`, add `date` and `authors` in publication order, and include the venue and DOI or publisher URL when available. |
+
+Replace the scaffold title and summary and write the Markdown body. After moving the file, run `cargo run --locked -- validate` and `cargo run --release --locked -- build`. Preview with `python scripts/preview.py`. Commit the ready Markdown and any public attachments, push to `main`, then run `bash scripts/deploy.sh` on the server. See the [deployment guide](deployment.md).
+
 | Content | Metadata |
 |---|---|
 | Shared | title, summary, description, label, status, topics, tags, date, updated, featured, related, source |

@@ -1,5 +1,22 @@
 # Deploy to Nginx and Cloudflare
 
+## Update the existing server
+
+Once the deployment script is on `main`, run these commands from the server checkout for the first deployment. Use the account that can write to `/srv/sajen-archive`. Set `CARGO_HOME` and `RUSTUP_HOME` on a volume with room for builds, then [install Rustup](https://rust-lang.org/tools/install/) and a native linker if needed. The checkout pins the Rust version and WebAssembly target in `rust-toolchain.toml`.
+
+```sh
+git pull --ff-only origin main
+bash scripts/deploy.sh
+```
+
+For later updates, run `bash scripts/deploy.sh`. It pulls the latest `main`, builds into a fresh release, switches the Nginx symlink atomically, and restores the previous release if the local origin fails to serve the new homepage. The defaults are `SITE_ORIGIN=https://sajenmaharjan.com.np`, `DEPLOY_ROOT=/srv/sajen-archive`, and `DEPLOY_CHECK_ORIGIN=http://127.0.0.1:4200`. Verify the public site after deploying.
+
+```sh
+curl -fsSI https://sajenmaharjan.com.np/
+```
+
+## Initial setup and manual releases
+
 Build on Linux or copy a verified static build. Confirm domain ownership using the .np registrar account and verify DNS control before publishing. The public registrar returned taken for the proposed domain, and DNS did not resolve during verification. Set `SITE_ORIGIN` to the final HTTPS origin when building.
 
 ```sh
