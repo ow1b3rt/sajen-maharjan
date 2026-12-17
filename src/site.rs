@@ -10,6 +10,7 @@ pub const NAME: &str = "Sajen Maharjan";
 pub const LINKEDIN: &str = "https://np.linkedin.com/in/sajenmaharjan";
 pub const GITHUB: &str = "https://github.com/ow1b3rt";
 pub const SOCIAL: &str = "https://x.com/sajen_maharjan";
+const FACEBOOK: &str = "https://www.facebook.com/sajenmaharjan.127.0.0.1";
 const SOCIAL_IMAGE_ALT: &str =
     "Sajen Maharjan Engineering Archive with a green wireframe illustration";
 pub fn title(kind: &str) -> &str {
@@ -21,7 +22,7 @@ pub fn title(kind: &str) -> &str {
 }
 pub fn profile_links() -> String {
     format!(
-        r#"<div class="profile-links"><a href="{GITHUB}">GitHub <span aria-hidden="true">↗</span></a><a href="{LINKEDIN}">LinkedIn <span aria-hidden="true">↗</span></a><a href="{SOCIAL}">X <span aria-hidden="true">↗</span></a><a href="/cv/">CV <span aria-hidden="true">↘</span></a></div>"#
+        r#"<div class="profile-links"><a href="{GITHUB}">GitHub <span aria-hidden="true">↗</span></a><a href="{LINKEDIN}">LinkedIn <span aria-hidden="true">↗</span></a><a href="{SOCIAL}">X <span aria-hidden="true">↗</span></a><a href="{FACEBOOK}">Facebook <span aria-hidden="true">↗</span></a><a href="/cv/">CV <span aria-hidden="true">↘</span></a></div>"#
     )
 }
 fn person_ref(origin: &str) -> Value {
@@ -60,7 +61,7 @@ fn person(origin: &str) -> Value {
         "url":format!("{origin}/about/"),
         "jobTitle":"Engineer and Researcher",
         "homeLocation":{"@type":"Place","name":"Kathmandu, Nepal"},
-        "sameAs":[GITHUB,LINKEDIN],
+        "sameAs":[GITHUB,LINKEDIN,FACEBOOK],
         "worksFor":[
             {"@type":"Organization","name":"Pragya Technologies","url":"https://pragyatechnologies.com/"},
             {"@type":"Organization","name":"Enlighten Infosys","url":"https://enlighteninfosys.com/"}
