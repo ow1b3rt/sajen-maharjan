@@ -196,7 +196,7 @@ impl Page {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{display_title}</title><meta name="description" content="{description}"><meta name="theme-color" content="#0a0c09"><meta name="robots" content="{robots}">
 <link rel="canonical" href="{canonical}"><link rel="alternate" type="application/rss+xml" href="/feed.xml" title="Sajen Maharjan — Articles">
-<link rel="icon" href="/assets/mark.svg" type="image/svg+xml" sizes="any"><link rel="stylesheet" href="/assets/site.css?v={version}"><script type="module" src="/assets/site.js?v={version}"></script>
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml" sizes="any"><link rel="stylesheet" href="/assets/site.css?v={version}"><script type="module" src="/assets/site.js?v={version}"></script>
 <meta property="og:title" content="{display_title}"><meta property="og:description" content="{description}"><meta property="og:url" content="{canonical}"><meta property="og:type" content="{og_type}"><meta property="og:site_name" content="{NAME}">
 <meta property="og:image" content="{origin}/assets/social.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{SOCIAL_IMAGE_ALT}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{display_title}"><meta name="twitter:description" content="{description}"><meta name="twitter:image" content="{origin}/assets/social.png"><meta name="twitter:image:alt" content="{SOCIAL_IMAGE_ALT}">{}
